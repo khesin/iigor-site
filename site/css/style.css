@@ -1,0 +1,590 @@
+/* ============================================================
+   ИИгор.РФ — оформление ретро-терминала (задача 1.2)
+   Зелёная монохромная палитра, моноширинный шрифт,
+   эффект сканлайнов, толстые ASCII-рамки.
+   Спецификация: openspec/changes/iigor-site/specs/resume-terminal/spec.md
+   ============================================================ */
+
+/* ---------- Палитра: зелёный монохром (CRT-люминофор) ---------- */
+:root {
+  --bg:          #060b06;  /* фон экрана */
+  --bg-panel:    #0a140a;  /* фон панелей/экрана */
+  --green:       #35ff35;  /* основной зелёный */
+  --green-hi:    #8dff8d;  /* яркие акценты, заголовки */
+  --green-mid:   #27cc27;  /* средний тон */
+  --green-dim:   #189018;  /* приглушённый */
+  --green-faint: #0d4a0d;  /*very dim, для фоновых слоёв */
+  --frame:       #35ff35;  /* цвет рамок */
+  --glow:        rgba(53, 255, 53, 0.5);   /* свечение текста */
+  --scanline:    rgba(0, 0, 0, 0.35);      /* затемнение сканлайнов */
+  --font-mono: "Cascadia Mono", "Consolas", "DejaVu Sans Mono",
+               "Courier New", Courier, monospace;
+}
+
+/* ---------- База ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--green);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  line-height: 1.6;
+  text-shadow: 0 0 6px var(--glow); /* свечение люминофора */
+  overflow-wrap: break-word;
+}
+
+/* ---------- Оверлеи CRT: виньетка + сканлайны ---------- */
+body::before {
+  /* мягкая виньетка по краям экрана */
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9997;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0) 55%,
+    rgba(0, 0, 0, 0.4) 100%
+  );
+}
+
+body::after {
+  /* сканлайны: тонкие тёмные полосы поверх всего экрана */
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--scanline) 0px,
+    var(--scanline) 1px,
+    rgba(0, 0, 0, 0) 1px,
+    rgba(0, 0, 0, 0) 3px
+  );
+}
+
+/* ---------- Главный экран-терминал ---------- */
+#terminal {
+  max-width: 60rem;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  background: var(--bg-panel);
+  border: 4px double var(--frame); /* толстая рамка в духе ASCII */
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 5px var(--green-dim),
+    0 0 26px rgba(53, 255, 53, 0.2),
+    inset 0 0 60px rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- Монитор с лицом (ASCII-шапка — задача 1.3) ---------- */
+/* «Лицо» системы: остаётся сверху терминального сеанса (design.md,
+   решение 12, задача 4.5). Лог загрузки переехал в первое сообщение
+   области чата (pre#boot-message). */
+#boot {
+  width: fit-content;   /* блок по ширине самого арта ... */
+  max-width: 100%;      /* ... но не шире экрана */
+  margin: 0 auto 1.5rem; /* ... и по центру терминала */
+  padding: 0.5rem 0;
+  color: var(--green-hi);
+  /* На узких экранах кегль арта уменьшается пропорционально вьюпорту,
+     чтобы ASCII-шапка (62 символа в строке) помещалась целиком
+     без горизонтальной прокрутки. На десктопе — обычный 1rem. */
+  font-size: min(1rem, 2.2vw);
+  white-space: pre;   /* ASCII-графика не должна переноситься по строкам */
+  overflow-x: auto;   /* страховка на экзотически узких экранах: скролл внутри блока, а не всей страницы */
+}
+
+/* ---------- Единый терминальный сеанс (задача 4.5, design.md решение 12) ---------- */
+/* Загрузочный экран и чат — один экран: монитор с лицом (#boot) сверху,
+   ниже — лог сеанса. Первое сообщение лога — лог загрузки системы
+   (#boot-message). Поле ввода и кнопка отправки появятся в задаче 7.1.
+   Полосы «включения CRT» и декоративные курсоры убраны (решение 12). */
+
+/* Скрытый для глаза заголовок: виден только скринридерам и оглавлению
+   документа (на экране его роль выполняет ASCII-шапка монитора). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Сообщение лога сеанса: переносы строк сохраняются, но на узких
+   экранах строка переносится, а не вызывает горизонтальную прокрутку. */
+.session-message {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+/* Лог загрузки (первое сообщение сеанса): тот же яркий цвет, что и
+   ASCII-шапка, и то же масштабирование кегля (min(1rem, 2.2vw)), чтобы
+   строки помещались на узких экранах без горизонтальной прокрутки. */
+#boot-message {
+  color: var(--green-hi);
+  font-size: min(1rem, 2.2vw);
+}
+
+/* ---------- Вкладки-ссылки в шапке (задача 2.6) ---------- */
+/* Обычные ссылки на две страницы сайта; активная вкладка — класс .active.
+   Переключение не использует JavaScript: у каждой страницы свой URL. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;          /* на узких экранах вкладки переносятся по строкам */
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+  padding: 0.5rem 0.75rem;
+  background: rgba(0, 0, 0, 0.25);
+  border: 2px solid var(--frame);
+}
+
+.tab {
+  padding: 0.25rem 1rem;
+  color: var(--green-mid);
+  border: 2px solid var(--green-dim);
+  text-decoration: none;    /* отменяет подчёркивание общего правила `a` */
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.tab:hover {
+  color: #baffba;
+  border-color: var(--green-mid);
+  text-shadow: 0 0 10px var(--glow);
+}
+
+/* Активная вкладка: инверсия — тёмный текст на зелёном фоне */
+.tab.active,
+.tab.active:hover {
+  color: var(--bg);
+  background: var(--green);
+  border-color: var(--green);
+  font-weight: 700;
+  text-shadow: none;
+}
+
+/* ---------- Универсальная рамка (для разделов, задачи 2.x) ---------- */
+.frame {
+  position: relative;
+  margin: 1.5rem 0;
+  padding: 1.25rem 1.5rem;
+  background: rgba(0, 0, 0, 0.25);
+  border: 2px solid var(--frame);
+  box-shadow:
+    0 0 0 4px var(--bg),
+    0 0 0 5px var(--green-dim),
+    0 0 16px rgba(53, 255, 53, 0.15);
+}
+
+/* Заголовок раздела внутри рамки в стиле терминала */
+.frame-title {
+  display: inline-block;
+  margin: 0 0 1rem;
+  padding: 0.25rem 0.75rem;
+  color: var(--green-hi);
+  background: rgba(53, 255, 53, 0.1);
+  border: 2px solid var(--frame);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Пункты техдокументации (разделы 2.x) ---------- */
+.doc-item {
+  margin: 0 0 0.9rem;
+}
+
+.doc-item:last-child {
+  margin-bottom: 0;
+}
+
+.doc-label {
+  color: var(--green-hi);
+  font-weight: 700;
+}
+
+/* ---------- Записи «Истории модификаций» (задача 2.2) ---------- */
+.mod-record {
+  margin: 0 0 1.1rem;
+  padding: 0.6rem 0.9rem;
+  border-left: 3px solid var(--green-dim);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.mod-record:last-of-type {
+  margin-bottom: 0;
+}
+
+.mod-title {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  color: var(--green-hi);
+}
+
+/* Плейсхолдер шаблона: подсвечен, чтобы владелец видел,
+   какие поля ещё нужно заполнить реальными данными. */
+.fill {
+  color: var(--green-hi);
+  border-bottom: 1px dashed var(--green-mid);
+  padding: 0 0.15em;
+}
+
+/* ---------- Паспортная шапка (задача 2.7) ---------- */
+/* Блок identification: учётные поля. Абстрактная ASCII-фотография убрана
+   в задаче 4.3: её место занял SVG-маскот справа от показателей
+   (см. .stats-layout и .mascot ниже). */
+.passport-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: flex-start;
+}
+
+.passport-fields {
+  flex: 1 1 18rem;
+  margin: 0;
+}
+
+.passport-fields > div {
+  display: flex;
+  flex-wrap: wrap;          /* на узких экранах значение переносится на новую строку */
+  gap: 0.1rem 0.6rem;
+  margin: 0 0 0.4rem;
+}
+
+.passport-fields > div:last-child {
+  margin-bottom: 0;
+}
+
+.passport-fields dt {
+  color: var(--green-hi);
+  font-weight: 700;
+}
+
+.passport-fields dd {
+  margin: 0;
+  flex: 1;
+  min-width: 12rem;
+}
+
+/* ---------- Показатели системы (задача 2.7) ---------- */
+/* Раскладка «показатели + маскот» (задача 4.3, design.md решения 10–11):
+   показатели слева, маскот-персонаж справа. На узких экранах маскот
+   переносится под показатели (flex-wrap) — вёрстка не ломается,
+   горизонтальная прокрутка не нужна. */
+.stats-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: flex-start;
+}
+
+.stats-layout .stat-list {
+  flex: 1 1 20rem; /* на десктопе забирает место слева от маскота */
+}
+
+/* Маскот «Создателя»: inline SVG, вектор — масштабируется без мыла.
+   Ширина фиксирована, высота пропорциональна viewBox (aspect-ratio). */
+.mascot {
+  flex: 0 0 auto;
+  width: 11rem;
+  max-width: 100%;
+  margin: 0 auto; /* по центру, когда перенёсся под показатели */
+}
+
+.mascot-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- Экран создания персонажа (задача 4.4) ---------- */
+/* Заголовок врезан в рамку: как на референсном экране, заголовок стоит
+   на верхней границе рамки, справа — эмблема. Фон рамки этой секции
+   прозрачный (.frame--inset), чтобы фон заголовка совпадал с фоном
+   рамки — без стыка по линии borders. */
+.frame--inset {
+  background: transparent;
+  margin-top: 2rem; /* запас под выступающий заголовок */
+}
+
+.frame-title.inset {
+  position: absolute;
+  top: -1.3rem; /* перекрывает верхнюю границу рамки */
+  left: 0.75rem;
+  margin: 0;
+  font-size: 1rem; /* h1 по умолчанию 2em — заголовок врезки должен быть
+                      как у остальных frame-title, иначе налезает на поле «Имя» */
+  background: var(--bg-panel); /* скрывает линию рамки за заголовком */
+}
+
+.frame-emblem {
+  position: absolute;
+  top: -1.15rem;
+  right: 0.75rem;
+  padding: 0.05rem 0.4rem;
+  background: var(--bg-panel);
+  color: var(--green-hi);
+}
+
+/* Поле «Имя»: яркая полоса как на референсном экране (тёмный текст
+   на зелёном фоне; свечение люминофора здесь не работает). */
+.name-field {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1.25rem;
+  padding: 0.4rem 0.9rem;
+  background: var(--green);
+  color: var(--bg);
+  font-weight: 700;
+  text-shadow: none;
+}
+
+.name-field .cursor {
+  background: var(--bg);
+}
+
+/* Показатели списком со стрелками ◄ ► (задача 4.4): наименование слева,
+   стрелки и значение справа, подпись разряда под наименованием. */
+.stat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stat {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 1rem;
+}
+
+.stat-name {
+  color: var(--green-hi);
+  font-weight: 700;
+}
+
+.stat-ctrl {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.stat-arrow {
+  color: var(--green-mid);
+  font-size: 0.85rem;
+}
+
+.stat-value {
+  min-width: 2ch;
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--green-hi);
+}
+
+.stat-grade {
+  grid-column: 1;
+  color: var(--green-mid);
+  font-size: 0.75rem;
+}
+
+/* Остаточные очки снизу экрана: крупное число и подпись. */
+.points {
+  margin-top: 1.25rem;
+  text-align: center;
+}
+
+.points-value {
+  display: block;
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--green-hi);
+}
+
+.points-caption {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--green-mid);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Панель действий [T) ... (R) ...] — пасхалка (задача 4.4): под рамкой
+   экрана создания, по центру, как на референсе. */
+.action-panel {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0.4rem 1.2rem;
+  border: 2px solid var(--frame);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--green-hi);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+/* ---------- Протокол связи (задача 2.4) ---------- */
+/* Значения контактов — обычный текст (.contact-value внутри ссылок):
+   выделяется и копируется; клик открывает почтовый клиент или мессенджер
+   (оформление ссылок задаёт общее правило `a`). */
+.contact-list {
+  list-style: none;
+  margin: 0 0 0.9rem;
+  padding: 0;
+}
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;          /* на узких экранах значение переносится на новую строку */
+  align-items: baseline;
+  gap: 0.2rem 0.75rem;
+  margin: 0 0 0.6rem;
+  padding: 0.35rem 0.7rem;
+  border-left: 3px solid var(--green-dim);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.contact:last-child {
+  margin-bottom: 0;
+}
+
+.contact-channel {
+  color: var(--green-hi);
+  font-weight: 700;
+}
+
+/* ---------- Текст ---------- */
+h1, h2, h3 {
+  color: var(--green-hi);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+h2 {
+  padding-bottom: 0.3rem;
+  border-bottom: 2px solid var(--green-dim);
+}
+
+a {
+  color: var(--green-hi);
+  text-decoration: underline;
+}
+
+a:hover {
+  color: #baffba;
+  text-shadow: 0 0 10px var(--glow);
+}
+
+pre, code {
+  font-family: var(--font-mono);
+  color: var(--green-mid);
+}
+
+/* Выделение текста */
+::selection {
+  background: var(--green);
+  color: #041004;
+  text-shadow: none;
+}
+
+/* Мигающий курсор: поле «Имя» на «Создателе» (задача 4.4) и поле ввода
+   чата (задача 7.1). Декоративные курсоры на главной убраны в задаче 4.5
+   (design.md, решение 12): печатать в пустоте сеанса нельзя. */
+.cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  vertical-align: text-bottom;
+  background: var(--green);
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Скроллбар в стиле терминала ---------- */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--green-dim);
+  border: 2px solid var(--bg);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--green-mid);
+}
+
+/* ---------- Мобильный адаптив (задача 2.5) ---------- */
+/* Узкие экраны (телефоны): уменьшаем отступы экрана-терминала и рамок
+   разделов, чтобы текст читался, а ASCII-оформление не ломало вёрстку
+   и не требовало горизонтальной прокрутки. Кегль ASCII-шапки
+   масштабируется правилом #boot (min(1rem, 2.2vw)). */
+@media (max-width: 40rem) {
+  #terminal {
+    margin: 0.75rem 0.5rem;
+    padding: 1rem;
+  }
+
+  .frame {
+    padding: 0.9rem 1rem;
+  }
+
+  .frame-title {
+    margin-bottom: 0.75rem;
+  }
+
+  /* Экран создания на узких экранах: заголовок врезки и число очков
+     уменьшаются, чтобы влезали без горизонтальной прокрутки. */
+  .frame-title.inset {
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+  }
+
+  .points-value {
+    font-size: 2.4rem;
+  }
+}
+
+/* ---------- Уважение к prefers-reduced-motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .cursor {
+    animation: none;
+  }
+}

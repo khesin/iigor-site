@@ -1,0 +1,11 @@
+# Секреты — никогда не коммитить и не публиковать
+.secrets/
+
+# Артефакты Wrangler / Cloudflare
+.wrangler/
+node_modules/
+
+# Внутреннее: не входит в публичный репозиторий (решение владельца, 2026-12-23)
+openspec/
+AGENTS.md
+screenshots/

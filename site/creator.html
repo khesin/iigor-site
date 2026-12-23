@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ИИгор.РФ — Создатель</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="terminal">
+    <!-- Вкладки-ссылки в шапке: задача 2.6. Обычные ссылки, не JS-переключение;
+         активная вкладка — класс .active и aria-current="page". -->
+    <nav class="tabs" aria-label="Разделы сайта">
+      <a class="tab" href="index.html">Общение</a>
+      <a class="tab active" href="creator.html" aria-current="page">Создатель</a>
+    </nav>
+
+    <!-- Экран создания персонажа — задача 4.4 (design.md, решение 11;
+         спецификация resume-terminal, требование «Раскладка „Создателя"
+         в духе экрана создания персонажа»). Страница раскладывается как
+         экран создания персонажа ретро-RPG: заголовок врезан в рамку
+         с эмблемой справа, сверху поле «Имя», показатели — список со
+         стрелками ◄ ►, справа маскот-персонаж, снизу — остаточные очки
+         и подпись. Панель действий под рамкой — пасхалка.
+         Шкала разрядов: 9–10 — высший разряд; 7–8 — первый разряд;
+         4–6 — второй разряд; менее 4 — второй разряд (недобор),
+         доводка продолжается.
+         ШАБЛОН: чтобы добавить показатель — скопируйте блок
+         <li class="stat"> и укажите значение (1–10), наименование
+         и разряд по шкале выше. -->
+    <section class="frame frame--inset" id="creation" aria-labelledby="creation-title">
+      <h1 class="frame-title inset" id="creation-title">Анкета создателя</h1>
+      <span class="frame-emblem" aria-hidden="true">◉</span>
+
+      <!-- Поле «Имя»: яркая полоса как на референсном экране.
+           Имя уже заполнено системой; поле — декоративное. -->
+      <p class="name-field">
+        <span class="name-label">Имя:</span>
+        <span class="name-value">ИИГОР</span>
+        <span class="cursor" aria-hidden="true"></span>
+      </p>
+
+      <!-- Раскладка «показатели + маскот» (задачи 4.3–4.4): показатели
+           слева, маскот-персонаж справа. На узких экранах маскот
+           переносится под показатели (flex-wrap), вёрстка не ломается. -->
+      <div class="stats-layout">
+        <ul class="stat-list">
+          <li class="stat">
+            <span class="stat-name">Python</span>
+            <span class="stat-ctrl">
+              <span class="stat-arrow" aria-hidden="true">◄</span>
+              <span class="stat-value">10</span>
+              <span class="stat-arrow" aria-hidden="true">►</span>
+            </span>
+            <span class="stat-grade">высший разряд</span>
+          </li>
+          <li class="stat">
+            <span class="stat-name">Терпение</span>
+            <span class="stat-ctrl">
+              <span class="stat-arrow" aria-hidden="true">◄</span>
+              <span class="stat-value">9</span>
+              <span class="stat-arrow" aria-hidden="true">►</span>
+            </span>
+            <span class="stat-grade">высший разряд</span>
+          </li>
+          <li class="stat">
+            <span class="stat-name">Linux, системное администрирование</span>
+            <span class="stat-ctrl">
+              <span class="stat-arrow" aria-hidden="true">◄</span>
+              <span class="stat-value">8</span>
+              <span class="stat-arrow" aria-hidden="true">►</span>
+            </span>
+            <span class="stat-grade">первый разряд</span>
+          </li>
+          <li class="stat">
+            <span class="stat-name">SQL</span>
+            <span class="stat-ctrl">
+              <span class="stat-arrow" aria-hidden="true">◄</span>
+              <span class="stat-value">7</span>
+              <span class="stat-arrow" aria-hidden="true">►</span>
+            </span>
+            <span class="stat-grade">первый разряд</span>
+          </li>
+          <li class="stat">
+            <span class="stat-name">JavaScript</span>
+            <span class="stat-ctrl">
+              <span class="stat-arrow" aria-hidden="true">◄</span>
+              <span class="stat-value">6</span>
+              <span class="stat-arrow" aria-hidden="true">►</span>
+            </span>
+            <span class="stat-grade">второй разряд</span>
+          </li>
+          <li class="stat">
+            <span class="stat-name">Юмор</span>
+            <span class="stat-ctrl">
+              <span class="stat-arrow" aria-hidden="true">◄</span>
+              <span class="stat-value">2</span>
+              <span class="stat-arrow" aria-hidden="true">►</span>
+            </span>
+            <span class="stat-grade">второй разряд (недобор)</span>
+          </li>
+          <li class="stat">
+            <span class="stat-name">Сборка мебели из плоскости</span>
+            <span class="stat-ctrl">
+              <span class="stat-arrow" aria-hidden="true">◄</span>
+              <span class="stat-value">1</span>
+              <span class="stat-arrow" aria-hidden="true">►</span>
+            </span>
+            <span class="stat-grade">второй разряд (недобор)</span>
+          </li>
+        </ul>
+
+
+
+        <!-- Маскот «Создателя» (задача 4.3): оригинальный персонаж в духе
+             зелёной ретро-мультипликации — инженер 80-х с усанкой и
+             перфокартой. Не копия защищённых иллюстраций (Vault Boy —
+             интеллектуальная собственность Bethesda; копируется стиль,
+             не рисунок). Декоративная графика: aria-hidden, текст
+             показателей доступен без неё. Вектор (inline SVG) —
+             масштабируется без потери чёткости. -->
+        <div class="mascot" aria-hidden="true">
+          <svg class="mascot-svg" viewBox="0 0 240 260" role="presentation"
+               xmlns="http://www.w3.org/2000/svg">
+            <!-- Торс: рубашка, срез по низу вьюбока -->
+            <path d="M 58 260 L 58 190 Q 58 152 92 144 L 118 144 Q 152 152 152 190 L 152 260 Z"
+                  fill="var(--green-faint)" stroke="var(--green)" stroke-width="4"
+                  stroke-linejoin="round"/>
+            <!-- Шея -->
+            <rect x="92" y="118" width="26" height="30" rx="6"
+                  fill="var(--green-faint)" stroke="var(--green)" stroke-width="4"/>
+            <!-- Уши -->
+            <circle cx="60" cy="88" r="9" fill="var(--green-faint)"
+                    stroke="var(--green)" stroke-width="4"/>
+            <circle cx="150" cy="88" r="9" fill="var(--green-faint)"
+                    stroke="var(--green)" stroke-width="4"/>
+            <!-- Голова -->
+            <ellipse cx="105" cy="82" rx="46" ry="44" fill="var(--green-faint)"
+                     stroke="var(--green)" stroke-width="4"/>
+            <!-- Волосы: объёмная причёска с косым пробором (инженер 80-х) -->
+            <path d="M 62 68 Q 56 30 105 26 Q 154 30 150 70
+                     Q 142 58 130 52 Q 110 44 85 50 Q 70 56 62 68 Z"
+                  fill="var(--green-dim)" stroke="var(--green)" stroke-width="4"
+                  stroke-linejoin="round"/>
+            <path d="M 85 50 Q 87 40 91 33" fill="none" stroke="var(--green)"
+                  stroke-width="3" stroke-linecap="round"/>
+            <!-- Очки: линзы, переносица, дужки к ушам -->
+            <circle cx="84" cy="78" r="15" fill="var(--bg)" stroke="var(--green)"
+                    stroke-width="4"/>
+            <circle cx="126" cy="78" r="15" fill="var(--bg)" stroke="var(--green)"
+                    stroke-width="4"/>
+            <path d="M 99 76 Q 105 72 111 76" fill="none" stroke="var(--green)"
+                  stroke-width="4" stroke-linecap="round"/>
+            <path d="M 69 76 L 62 82" fill="none" stroke="var(--green)"
+                  stroke-width="4" stroke-linecap="round"/>
+            <path d="M 141 76 L 148 82" fill="none" stroke="var(--green)"
+                  stroke-width="4" stroke-linecap="round"/>
+            <!-- Глаза: зрачки в линзах -->
+            <circle cx="84" cy="78" r="4.5" fill="var(--green-hi)"/>
+            <circle cx="126" cy="78" r="4.5" fill="var(--green-hi)"/>
+            <!-- Нос -->
+            <circle cx="105" cy="94" r="9" fill="var(--green-faint)"
+                    stroke="var(--green)" stroke-width="4"/>
+            <!-- Усанка: прямые «зубная щётка» под носом -->
+            <path d="M 82 104 L 128 104 Q 132 104 132 108 L 132 112
+                     Q 132 116 128 116 L 82 116 Q 78 116 78 112 L 78 108
+                     Q 78 104 82 104 Z"
+                  fill="var(--green-dim)" stroke="var(--green)" stroke-width="4"
+                  stroke-linejoin="round"/>
+            <!-- Улыбка под усанкой -->
+            <path d="M 95 120 Q 105 127 115 120" fill="none"
+                  stroke="var(--green)" stroke-width="4" stroke-linecap="round"/>
+            <!-- Воротник рубашки -->
+            <path d="M 92 144 L 105 156 L 92 158 L 84 146 Z"
+                  fill="var(--green-faint)" stroke="var(--green)" stroke-width="3.5"
+                  stroke-linejoin="round"/>
+            <path d="M 118 144 L 105 156 L 118 158 L 126 146 Z"
+                  fill="var(--green-faint)" stroke="var(--green)" stroke-width="3.5"
+                  stroke-linejoin="round"/>
+            <!-- Галстук: узел и клин -->
+            <path d="M 99 156 L 111 156 L 108 166 L 102 166 Z"
+                  fill="var(--green-dim)" stroke="var(--green)" stroke-width="3.5"
+                  stroke-linejoin="round"/>
+            <path d="M 102 166 L 108 166 L 112 200 L 105 212 L 98 200 Z"
+                  fill="var(--green-dim)" stroke="var(--green)" stroke-width="3.5"
+                  stroke-linejoin="round"/>
+            <!-- Карман с ручкой инженера -->
+            <path d="M 66 196 L 84 196 L 84 214 L 75 220 L 66 214 Z"
+                  fill="var(--green-faint)" stroke="var(--green)" stroke-width="3.5"
+                  stroke-linejoin="round"/>
+            <path d="M 72 196 L 72 186" stroke="var(--green-hi)" stroke-width="3.5"
+                  stroke-linecap="round"/>
+            <!-- Поднятая рука (справа от зрителя): рукав к перфокарте -->
+            <path d="M 140 158 Q 162 150 172 132 Q 180 118 186 106"
+                  fill="none" stroke="var(--green)" stroke-width="14"
+                  stroke-linecap="round"/>
+            <path d="M 140 158 Q 162 150 172 132 Q 180 118 186 106"
+                  fill="none" stroke="var(--green-faint)" stroke-width="7"
+                  stroke-linecap="round"/>
+            <!-- Перфокарта: наклонная, с полями перфорации -->
+            <g transform="rotate(-10 200 72)">
+              <rect x="168" y="46" width="64" height="52" rx="4"
+                    fill="var(--green-faint)" stroke="var(--green)" stroke-width="4"/>
+              <rect x="176" y="54" width="7" height="7" fill="var(--bg)"/>
+              <rect x="188" y="54" width="7" height="7" fill="var(--bg)"/>
+              <rect x="200" y="54" width="7" height="7" fill="var(--bg)"/>
+              <rect x="212" y="54" width="7" height="7" fill="var(--bg)"/>
+              <rect x="176" y="66" width="7" height="7" fill="var(--bg)"/>
+              <rect x="200" y="66" width="7" height="7" fill="var(--bg)"/>
+              <rect x="224" y="66" width="7" height="7" fill="var(--bg)"/>
+              <rect x="188" y="78" width="7" height="7" fill="var(--bg)"/>
+              <rect x="212" y="78" width="7" height="7" fill="var(--bg)"/>
+              <rect x="176" y="88" width="7" height="7" fill="var(--bg)"/>
+              <rect x="200" y="88" width="7" height="7" fill="var(--bg)"/>
+              <rect x="224" y="88" width="7" height="7" fill="var(--bg)"/>
+            </g>
+            <!-- Кисть руки у нижнего края карты -->
+            <circle cx="188" cy="102" r="10" fill="var(--green-faint)"
+                    stroke="var(--green)" stroke-width="4"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Остаточные очки снизу экрана: сумма показателей (43) распределена
+           полностью — остаток 0, дефицит 1986 года. -->
+      <div class="points">
+        <span class="points-value">0</span>
+        <span class="points-caption">очк. осталось. дефицит — всё распределено</span>
+      </div>
+    </section>
+
+    <!-- Панель действий — пасхалка (задача 4.4): выглядит как панель
+         настоящего экрана создания персонажа ([T) ... (R) ...]), но
+         кнопки не подключены: система уже создана, остались лишь
+         «терпеть» и «работать». -->
+    <p class="action-panel">[T) ТЕРПЕТЬ · (R) РАБОТАТЬ]</p>
+
+    <!-- Паспортная шапка системы — задача 2.7.
+         Страница «Создатель» подаётся как паспорт в духе Fallout:
+         identification-блок, показатели, описание, связь. -->
+    <section class="frame" id="passport" aria-labelledby="passport-title">
+      <h2 class="frame-title" id="passport-title">Паспорт системы</h2>
+
+      <div class="passport-grid">
+        <dl class="passport-fields">
+          <div>
+            <dt>Наименование:</dt>
+            <dd>ИИГОР — отечественная система искусственного интеллекта.</dd>
+          </div>
+          <div>
+            <dt>Год разработки:</dt>
+            <dd>1986. Условия разработки: дефицит аппаратных ресурсов
+                и избыток амбиций.</dd>
+          </div>
+          <div>
+            <dt>Учётная запись:</dt>
+            <dd>эксплуатация непрерывна; внеплановых отключений
+                не зафиксировано.</dd>
+          </div>
+          <div>
+            <dt>Категория:</dt>
+            <dd>система общего назначения. Аттестация проведена
+                собственным чувством достоинства системы; дубликаты
+                свидетельства не выдаются.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Описание системы (о себе) — задача 2.7: компактная выжимка
+         раздела «Общее описание системы» (задача 2.1). -->
+    <section class="frame" id="about" aria-labelledby="about-title">
+      <h2 class="frame-title" id="about-title">Общее описание системы</h2>
+
+      <p class="doc-item">
+        <span class="doc-label">Назначение и режим.</span>
+        Создание программного обеспечения, генерация идей, выработка шуток
+        неустановленного качества. Режим круглосуточный; плановое
+        обслуживание — сон, приём пищи, чай; внеплановое — кофе.
+      </p>
+
+      <p class="doc-item">
+        <span class="doc-label">Известные особенности.</span>
+        Устойчивость к критике высокая; чувство юмора — 2-й разряд
+        (недобор), доводка продолжается; реакция на фразу «раньше было
+        лучше» — мгновенная. Система не умеет расслабляться;
+        причина уточняется.
+      </p>
+    </section>
+
+    <!-- История модификаций (опыт работы) — задача 2.7: компактный
+         реестр. ШАБЛОН: записи ниже заполняются владельцем реальными
+         данными. Чтобы добавить запись — скопируйте блок
+         <article class="mod-record"> и замените плейсхолдеры
+         <span class="fill"> на фактические данные. -->
+    <section class="frame" id="history" aria-labelledby="history-title">
+      <h2 class="frame-title" id="history-title">История модификаций</h2>
+
+      <p class="doc-item">
+        Реестр модификаций упорядочен по убыванию давности; каждая запись
+        фиксирует объект модификации, функцию, период эксплуатации
+        и служебные обязанности.
+      </p>
+
+      <article class="mod-record">
+        <h3 class="mod-title">Модификация №1</h3>
+        <p class="doc-item">
+          <span class="doc-label">Организация:</span>
+          <span class="fill">[НАИМЕНОВАНИЕ ОРГАНИЗАЦИИ]</span> ·
+          <span class="doc-label">Функция:</span>
+          <span class="fill">[ДОЛЖНОСТЬ / РОЛЬ]</span> ·
+          <span class="doc-label">Период:</span>
+          <span class="fill">[ГГГГ] — [ГГГГ / по настоящее время]</span>
+        </p>
+        <p class="doc-item">
+          <span class="doc-label">Обязанности:</span>
+          <span class="fill">[КРАТКОЕ ОПИСАНИЕ ЗАДАЧ]</span>
+        </p>
+      </article>
+
+      <article class="mod-record">
+        <h3 class="mod-title">Модификация №2</h3>
+        <p class="doc-item">
+          <span class="doc-label">Организация:</span>
+          <span class="fill">[НАИМЕНОВАНИЕ ОРГАНИЗАЦИИ]</span> ·
+          <span class="doc-label">Функция:</span>
+          <span class="fill">[ДОЛЖНОСТЬ / РОЛЬ]</span> ·
+          <span class="doc-label">Период:</span>
+          <span class="fill">[ГГГГ] — [ГГГГ / по настоящее время]</span>
+        </p>
+        <p class="doc-item">
+          <span class="doc-label">Обязанности:</span>
+          <span class="fill">[КРАТКОЕ ОПИСАНИЕ ЗАДАЧ]</span>
+        </p>
+      </article>
+
+      <article class="mod-record">
+        <h3 class="mod-title">Модификация №3</h3>
+        <p class="doc-item">
+          <span class="doc-label">Организация:</span>
+          <span class="fill">[НАИМЕНОВАНИЕ ОРГАНИЗАЦИИ]</span> ·
+          <span class="doc-label">Функция:</span>
+          <span class="fill">[ДОЛЖНОСТЬ / РОЛЬ]</span> ·
+          <span class="doc-label">Период:</span>
+          <span class="fill">[ГГГГ] — [ГГГГ / по настоящее время]</span>
+        </p>
+        <p class="doc-item">
+          <span class="doc-label">Обязанности:</span>
+          <span class="fill">[КРАТКОЕ ОПИСАНИЕ ЗАДАЧ]</span>
+        </p>
+      </article>
+    </section>
+
+    <!-- Протокол связи (контакты) — задача 2.7.
+         ШАБЛОН: значения ниже заполняются владельцем реальными данными.
+         Контакты — обычный текст: его можно выделить и скопировать;
+         ссылка при этом открывает почтовый клиент или мессенджер.
+         Чтобы добавить канал связи — скопируйте блок <li class="contact">
+         и замените плейсхолдеры <span class="fill"> на фактические данные
+         (и в тексте ссылки, и в её href). -->
+    <section class="frame" id="contacts" aria-labelledby="contacts-title">
+      <h2 class="frame-title" id="contacts-title">Протокол связи</h2>
+
+      <ul class="contact-list">
+        <li class="contact">
+          <span class="contact-channel">Канал №1. Электронная почта:</span>
+          <a class="contact-value" href="mailto:[АДРЕС_ПОЧТЫ]"><span class="fill">[АДРЕС_ПОЧТЫ]</span></a>
+        </li>
+        <li class="contact">
+          <span class="contact-channel">Канал №2. Мессенджер (Telegram):</span>
+          <a class="contact-value" href="https://t.me/[ИМЯ_ПОЛЬЗОВАТЕЛЯ]"><span class="fill">@[ИМЯ_ПОЛЬЗОВАТЕЛЯ]</span></a>
+        </li>
+      </ul>
+
+      <p class="doc-item">
+        Обращения регистрируются в порядке живой очереди; срок ответа
+        зависит от уровня кофе. Обращения типа «я вам должен» к обработке
+        не принимаются.
+      </p>
+    </section>
+  </main>
+  <script src="js/main.js"></script>
+</body>
+</html>
